@@ -9,18 +9,18 @@ A mouse or rat should not stop a road vehicle, and a single corpse should not la
 
 ## Compatibility and validation
 
-**Version 1.2.0** adds a separate Build 42.22.x profile while preserving the existing `42/`, `42.21/`, and `common/` files byte for byte. The 42.22.2 engine audit and automated checks pass.
+**Version 1.3.0** adds Build 42.23 support. Numeric 42.23.x patches load automatically, including future patches. Build 42.24 requires a separate review. The game selects one profile from the same Workshop package.
 
-| Game version | Package behavior | Validation |
+| Game version | Profile | Validation |
 | --- | --- | --- |
-| 42.20.x | Loads the unchanged `42/` profile from release 1.0.0 | Original gameplay testing was on 42.20.0; each later 42.20 patch has not been independently certified |
-| 42.21 or 42.21.0 | Loads the unchanged `42.21/` profile | Prior engine/API audit and automated tests pass |
-| 42.22 and 42.22.x | Loads the new `42.22/` profile for any numeric patch | Engine/API audit covers 42.22.2; automated checks cover the version policy |
-| Other versions | No compatibility claim | The new profile skips physics on an unrecognized runtime version |
+| 42.20 | `42/` (1.0.0) | Original driving tests on 42.20.0 |
+| 42.21 or 42.21.0 | `42.21/` (1.1.0) | [42.21 engine audit](docs/compatibility-42.21.md) |
+| 42.22 and numeric 42.22.x | `42.22/` (1.2.0) | [42.22.2 client audit](docs/compatibility-42.22.2.md) |
+| 42.23 and numeric 42.23.x | `42.23/` (1.3.0) | [42.23.0 engine audit and simulated collisions](docs/compatibility-42.23.0.md) |
 
-The new profile accepts `42.22` and `42.22.<digits>`, including future numeric patches such as `42.22.3` or `42.22.20`, without a mod update. It keeps major and minor versions locked: `42.23.x`, `43.x`, and malformed version strings are rejected. The exact JAR check records the engine examined by the developer verifier; it does not block installation on another 42.22 patch. The preserved 42.21 profile still accepts `42.21` and `42.21.0`. Build 41 and builds earlier than 42.20 remain outside this package's support range.
+The previous three profiles and `common/` remain byte for byte unchanged. The Mod ID, Workshop item, sandbox option names and defaults stay the same. Existing worlds need no migration.
 
-The Mod ID, Workshop item, sandbox option names, and defaults stay the same. Existing worlds need no save migration. See the [42.22.2 compatibility audit](docs/compatibility-42.22.2.md) for evidence and testing limits. The [42.21 audit](docs/compatibility-42.21.md) records the earlier profile.
+The new profile checks the major and minor version before registering physics callbacks. It rejects malformed strings and prerelease suffixes. The exact JAR hash in the developer tests identifies the audited build and has no effect on installation. An upstream change to vehicle physics or APIs could still require a mod update.
 
 ## Features
 
@@ -47,13 +47,13 @@ Live-zombie corrections use public `applyImpulseGeneric` at the vehicle center. 
 
 For corpses, the mod repeats the nearby-body scan in vanilla order. It temporarily substitutes a mass-aware `corpseSize`, calls `testCollisionWithCorpse(body, false)` to replace the pending per-wheel impulse without another sound, and immediately restores the body's original mod data.
 
-Only a vehicle with `isLocalPhysicSim()` is corrected. Normal vehicle synchronization carries its motion to the server and other players. See the [original physics audit](docs/physics-notes.md), [42.21 audit](docs/compatibility-42.21.md), and [42.22.2 audit](docs/compatibility-42.22.2.md).
+Only a vehicle with `isLocalPhysicSim()` is corrected. Normal vehicle synchronization carries its motion to the server and other players. See the [original physics audit](docs/physics-notes.md), [42.21 audit](docs/compatibility-42.21.md), [42.22.2 audit](docs/compatibility-42.22.2.md) and [42.23.0 audit](docs/compatibility-42.23.0.md).
 
 ## Installation
 
-Subscribe to [Mass Matters: Roadkill Physics on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3776615501), enable it for the world, and restart normally when adding or updating the mod. Version 1.2.0 was published to the existing Workshop item on 2026-11-11.
+Subscribe to [Mass Matters: Roadkill Physics on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3776615501), enable it for the world, and restart normally when adding or updating the mod.
 
-For a manual test, copy `workshop/Contents/mods/DoomedRoadkillPhysics` from the release archive into your user `Zomboid/mods/` directory. Copy the complete mod folder, including all three version directories and `common/`. Use a disposable save and avoid loading both the development and subscribed copies.
+For a manual test, copy `workshop/Contents/mods/DoomedRoadkillPhysics` from the release archive into your user `Zomboid/mods/` directory. Copy the complete mod folder, including all four version directories and `common/`. Use a disposable save and avoid loading both the development and subscribed copies.
 
 For a multiplayer server, append these identifiers to the existing lists:
 
@@ -79,12 +79,12 @@ A multiplayer administrator's Apply takes effect on connected clients. The clien
 
 ## Build and verify
 
-Requirements are Bash, Node.js, Lua/`luac`, ImageMagick, `zip`, and `unzip`. Exact-engine checks additionally need a JDK 25 or newer with `javap` and `javac`, plus the installed game's bundled Java runtime and `stdlib.lua`.
+Requirements are Bash, Node.js, Lua/`luac`, ImageMagick, `zip`, and `unzip`. Exact-engine checks additionally need a JDK 25 or newer with `javap` and `javac`, plus the game's `stdlib.lua`. Set `JAVA` to a Java 25 executable when using the dedicated server JAR.
 
 ```bash
 ./scripts/verify.sh
 ./scripts/package-release.sh
-sha256sum -c dist/SHA256SUMS.txt
+(cd dist && sha256sum -c SHA256SUMS.txt)
 ```
 
 Use the exact-JAR commands in the [release checklist](docs/steam-workshop-release.md) for an engine audit. Packaging writes a Lua-only ZIP and Workshop staging tree to `dist/`. Neither is an upload. The verifier rejects Java binaries in the Workshop tree.

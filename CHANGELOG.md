@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-12-17
+
+- Add a separate `42.23/` profile. The loader and Lua guard accept all numeric 42.23.x patches. Build 42.24 requires another review.
+- Preserve all previous Workshop files, physics behavior, sandbox defaults and existing saves.
+- Test patch-aware loader comparisons, Kahlua callbacks and simulated collisions on the 42.23.0 engine.
+
 ## 1.2.0 - 2026-11-11
 
 - Add a separate `42.22/` profile for Project Zomboid 42.22.x, audited against 42.22.2.

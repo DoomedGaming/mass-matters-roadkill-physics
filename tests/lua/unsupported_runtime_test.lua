@@ -10,14 +10,21 @@ local unsupportedVersions = assert(({
         "42.20", "42.20.0", "42.20.4", "42.21.1", "42.21.10",
         "42.22", "42.22.2", "43.0", "142.21", "42.210", "42.21-unstable",
     },
-    ["42.22"] = {
-        "42.20", "42.20.0", "42.21", "42.21.0", "42.21.1",
-        "42.23", "43.0", "43.22", "142.22", "142.22.2", "42.220", "42.220.2",
-        "42.22.", "42.22.2.0", "42.22.-1", "42.22.+1", "42.22.1e2",
-        "42.22-debug", "42.22.2-unstable", "42.22.x", "",
-        " 42.22", "42.22 ", " 42.22.2", "42.22.2 ", "42.22.2\n",
-    },
+    ["42.22"] = { "42.20", "42.20.0", "42.21", "42.21.0", "42.21.1", "42.23", "42.23.0" },
+    ["42.23"] = { "42.20", "42.21", "42.22", "42.22.0", "42.22.999", "42.24", "42.24.0" },
 })[targetVersion], "No negative-runtime matrix for " .. targetVersion)
+
+if targetVersion == "42.22" or targetVersion == "42.23" then
+    local v = targetVersion
+    for _, value in ipairs({
+        "43.0", "43" .. v:sub(3), "1" .. v, "1" .. v .. ".2", v .. "0", v .. "0.2",
+        v .. ".", v .. ".2.0", v .. ".-1", v .. ".+1", v .. ".1e2",
+        v .. "-debug", v .. ".2-unstable", v .. ".x", "",
+        " " .. v, v .. " ", " " .. v .. ".2", v .. ".2 ", v .. ".2\n",
+    }) do
+        unsupportedVersions[#unsupportedVersions + 1] = value
+    end
+end
 
 for _, runtimeVersion in ipairs(unsupportedVersions) do
     package.loaded.DoomedRoadkillPhysics_Core = nil

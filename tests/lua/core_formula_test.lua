@@ -6,7 +6,8 @@ local Core = assert(DoomedRoadkillPhysics)
 
 assert(Core.TARGET_GAME_VERSION == expectedVersion)
 assert(Core.isTargetGameVersion(expectedVersion))
-if expectedVersion ~= "42.22" then
+local acceptsPatches = expectedVersion == "42.22" or expectedVersion == "42.23"
+if not acceptsPatches then
     assert(not Core.isTargetGameVersion(expectedVersion .. ".1"))
 end
 assert(not Core.isTargetGameVersion("1" .. expectedVersion))
@@ -16,20 +17,21 @@ if expectedVersion == "42.21" then
     assert(Core.isTargetGameVersion("42.21.0"))
     assert(not Core.isTargetGameVersion("42.20"))
     assert(not Core.isTargetGameVersion("42.22"))
-elseif expectedVersion == "42.22" then
-    for _, version in ipairs({
-        "42.22.0", "42.22.1", "42.22.2", "42.22.3", "42.22.20",
-        "42.22.999999", "42.22.0002", "42.22.12345678901234567890",
-    }) do
+elseif acceptsPatches then
+    -- Check every patch the 42.23 engine can represent, plus numeric strings
+    -- outside its integer range so the Lua guard never becomes an allowlist.
+    for patch = 0, 999 do
+        local version = expectedVersion .. "." .. patch
         assert(Core.isTargetGameVersion(version), "numeric patch rejected: " .. version)
     end
-    for _, version in ipairs({
-        "42.20", "42.21", "42.21.0", "42.23", "43.0", "43.22",
-        "142.22", "142.22.2", "42.220", "42.220.2", "42.22.",
-        "42.22.2.0", "42.22.-1", "42.22.+1", "42.22.1e2",
-        "42.22.2-unstable", " 42.22", "42.22 ", " 42.22.2", "42.22.2 ",
-    }) do
-        assert(not Core.isTargetGameVersion(version), "unexpected support for " .. version)
+    for _, suffix in ipairs({ ".0002", ".999999", ".12345678901234567890" }) do
+        assert(Core.isTargetGameVersion(expectedVersion .. suffix))
+    end
+    for _, value in ipairs({ "42.20", "42.21", "42.22", "42.23", "42.24", "43.0" }) do
+        if value ~= expectedVersion then
+            assert(not Core.isTargetGameVersion(value))
+            assert(not Core.isTargetGameVersion(value .. ".0"))
+        end
     end
 else
     assert(not Core.isTargetGameVersion(expectedVersion .. ".0"))

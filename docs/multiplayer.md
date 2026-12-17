@@ -18,13 +18,13 @@ An existing world does not require save migration. If its sandbox data predates 
 
 ## Versioned package
 
-Version 1.2.0 preserves `42/`, `42.21/`, and `common/` unchanged and adds `42.22/` for 42.22 and every numeric 42.22.x patch. Normal 42.22 patch updates load without a mod update; other major/minor versions remain outside this profile's bounds. The game selects the profile appropriate to its version. Keep the full package on server and clients; do not distribute only the new directory.
+Version 1.3.0 adds `42.23/` and preserves `42/`, `42.21/`, `42.22/` and `common/`. All numeric 42.23.x patches use the same profile. Keep the complete package on the server and clients.
 
-Original connected-driving evidence applies to 42.20.0. See the [42.22.2 compatibility audit](compatibility-42.22.2.md) and the historical [42.21 audit](compatibility-42.21.md).
+The original connected driving tests cover 42.20.0. See the [42.23.0 engine audit](compatibility-42.23.0.md) for current validation.
 
 ## Authority model
 
-The audited Build 42.20, 42.21, and 42.22.2 engines simulate an actively controlled multiplayer vehicle on an authorized client. The mod's `OnTickEvenPaused` snapshot, `OnTick` correction pass, and all animal, live-zombie, and corpse corrections therefore run only when `vehicle:isLocalPhysicSim()` is true:
+The audited Build 42.20, 42.21, 42.22.2 and 42.23.0 engines simulate an actively controlled multiplayer vehicle on an authorized client. The mod's `OnTickEvenPaused` snapshot, `OnTick` correction pass, and all animal, live-zombie, and corpse corrections therefore run only when `vehicle:isLocalPhysicSim()` is true:
 
 - the current vehicle authority queues the corrected impulse;
 - the dedicated server loads and checks the Lua package but does not try to run client physics;

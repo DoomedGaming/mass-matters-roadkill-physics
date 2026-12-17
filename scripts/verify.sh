@@ -103,7 +103,7 @@ NODE
   javap -classpath "$PZ_GAME_JAR" -c -p zombie.Lua.LuaEventManager \
     | grep -F 'String OnTickEvenPaused' >/dev/null
   echo "$audit: exact audited JAR and 22 API/event/exposure checks passed."
-  if [[ "$audit" == *'profile 42.21' || "$audit" == *'profile 42.22' ]]; then
+  if [[ "$audit" != *'profile 42' ]]; then
     PZ_GAME_JAR="$PZ_GAME_JAR" bash "$repo_root/tests/integration/run.sh"
   fi
 done

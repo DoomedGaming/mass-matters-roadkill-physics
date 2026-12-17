@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "e68997e51c6c60be64b000ea4a089e92834619ff",
+  "paths": {
+    "42.22/media/AnimSets/DoomedRoadkillPhysics_42.keep": "b20addb5e2be59bc799f637fee2f5e049e4f31e0795478edc60197c1f7d3366e",
+    "42.22/media/actiongroups/DoomedRoadkillPhysics_42.keep": "3279dd8ecb1eed1803e97d37789f425f4003d424b2c1394ce3ce3896d3899b6f",
+    "42.22/media/lua/client/DoomedRoadkillPhysics_Client.lua": "7d92c661c3b3ddaf0e3d297be80fd5784b3d2b3d7626a2037f262202aceb1285",
+    "42.22/media/lua/server/DoomedRoadkillPhysics_Server.lua": "994d37ae86bb808485efc779d14d3919402990a7e7819cd2d03dfef8285d9a79",
+    "42.22/media/lua/shared/DoomedRoadkillPhysics_Core.lua": "4086e4efaec9e257a6b135334b244549314a5d0d2e8f1fa077a7f8098ad2eaf9",
+    "42.22/media/lua/shared/Translate/EN/Sandbox.json": "ecef9075b4c2ebc18af91a83d1464d20bd6e3ea8fe75db25135324709a88d778",
+    "42.22/media/sandbox-options.txt": "92d126bf02c3caf83fea6966493570bc4cb740e9cebb75842cb793d4972c8eba",
+    "42.22/mod.info": "eeff475f5e093176f5068a72003c252061ac9d6f2b7072e05fe737ff5ca1fbca",
+    "42.22/poster.png": "7853d0a6222dfa1fee47b61d0c11503ea14bfc747b47d89ad0a887ed6caaabe5"
+  }
+}

@@ -26,12 +26,18 @@ assert.match(release.version, /^\d+\.\d+\.\d+$/);
 assert.equal(release.modId, 'DoomedRoadkillPhysics');
 assert.equal(release.workshopId, '3776615501');
 assert.equal(release.distribution, 'steam-workshop-lua-only');
-assert.deepEqual(release.projectZomboid.profiles.map(p => p.folder), ['42', '42.21', '42.22']);
+const folders = ['42', '42.21', '42.22', '42.23'];
+assert.deepEqual(release.projectZomboid.profiles.map(p => p.folder), folders);
+assert.equal(release.projectZomboid.profiles.at(-1).modVersion, release.version);
 assert.deepEqual(fs.readdirSync(modRoot, { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort(),
-['42', '42.21', '42.22', 'common'], 'Unexpected profile directory');
+[...folders, 'common'], 'Unexpected profile directory');
 let preservedFiles = 0;
-for (const [version, folders] of [['1.0.0', ['42', 'common']], ['1.1.0', ['42.21']]]) {
+for (const [version, folders] of [
+  ['1.0.0', ['42', 'common']],
+  ['1.1.0', ['42.21']],
+  ['1.2.0', ['42.22']],
+]) {
   const fixture = JSON.parse(read(path.join(root, `tests/fixtures/legacy-${version}.json`)));
   const files = folders.flatMap(folder => walk(path.join(modRoot, folder)))
     .map(p => path.relative(modRoot, p)).sort();
@@ -51,7 +57,8 @@ for (const profile of release.projectZomboid.profiles) {
   assert.equal(info.modversion, profile.modVersion);
   assert.equal(info.versionMin, profile.versionMin);
   assert.equal(info.versionMax, profile.versionMax);
-  if (profile.folder === '42.22') {
+  if (['42.22', '42.23'].includes(profile.folder)) {
+    assert.equal(profile.runtimeVersions[0], profile.folder);
     assert.equal(profile.runtimeVersionPolicy, 'major-minor');
     assert.equal(info.versionMin, profile.folder, 'Minimum must use major/minor only');
     assert.equal(info.versionMax, profile.folder, 'Maximum must lock the same major/minor');
@@ -77,6 +84,9 @@ for (const file of ['media/sandbox-options.txt', 'media/lua/shared/Translate/EN/
   }
 }
 const workshop = properties(path.join(packageRoot, 'workshop/workshop.txt'));
+assert(workshop.title.includes('B42.23'), 'Workshop title must list B42.23');
+assert(read(path.join(packageRoot, 'workshop/workshop.txt')).includes('Release ' + release.version + '[/h1]'),
+  'Workshop description must identify the current release');
 assert.equal(workshop.id, release.workshopId, 'Updates must target the existing Workshop item');
 assert.equal(workshop.visibility, 'public', 'Preserve the existing public visibility');
 for (const file of walk(path.join(packageRoot, 'workshop'))) {
@@ -84,8 +94,8 @@ for (const file of walk(path.join(packageRoot, 'workshop'))) {
 }
 for (const file of [
   'README.md', 'CHANGELOG.md', 'LICENSE.md', 'docs/physics-notes.md',
-  'docs/compatibility-42.21.md', 'docs/compatibility-42.22.2.md', 'docs/test-matrix.md', 'docs/multiplayer.md',
+  'docs/compatibility-42.21.md', 'docs/compatibility-42.22.2.md', 'docs/compatibility-42.23.0.md', 'docs/test-matrix.md', 'docs/multiplayer.md',
   `docs/release-notes-${release.version}.md`, 'docs/steam-workshop-release.md',
 ]) assert(fs.statSync(path.join(packageRoot, file)).isFile(), `Missing ${file}`);
 
-console.log(`Package metadata verified; ${preservedFiles} files across 42/, 42.21/, and common/ preserved byte-for-byte.`);
+console.log(`Package metadata verified; ${preservedFiles} files across 42/, 42.21/, 42.22/, and common/ preserved byte-for-byte.`);

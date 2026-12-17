@@ -20,8 +20,25 @@ public final class KahluaProbe {
         Object[] result = thread.pcall(LuaCompiler.loadstring(Files.readString(p), p.toString(), env), new Object[0]);
         if (!Boolean.TRUE.equals(result[0])) throw new AssertionError(java.util.Arrays.toString(result));
     }
+    // Let the same collision scenarios used by our standalone Lua tests run
+    // in the shipped VM. Only the test harness gets these file-loading shims.
+    static void runCollisionTests(Path profile, Path test, String version) throws Exception {
+        Path client = profile.resolve("media/lua/client/DoomedRoadkillPhysics_Client.lua");
+        KahluaTable args = platform.newTable();
+        args.rawset(1, client.toString());
+        args.rawset(2, profile.resolve("media/lua/shared").toString());
+        args.rawset(3, version);
+        env.rawset("arg", args);
+        KahluaTable pkg = platform.newTable();
+        pkg.rawset("path", "");
+        env.rawset("package", pkg);
+        env.rawset("dofile", LuaCompiler.loadstring(Files.readString(client), client.toString(), env));
+        run(test);
+        System.out.println("KAHLUA simulated collisions passed on " + version);
+    }
+
     public static void main(String[] args) throws Exception {
-        if (args.length != 4) throw new IllegalArgumentException("Expected profile, simulated version, enabled flag, and shipped version");
+        if (args.length != 5) throw new IllegalArgumentException("Expected profile, simulated version, enabled flag, shipped version and client test path");
         zombie.ZomboidFileSystem.instance.setCacheDir(System.getProperty("user.home") + "/cache");
         String shippedVersion = zombie.core.Core.getInstance().getVersionNumber();
         if (!args[3].equals(shippedVersion)) {
@@ -78,5 +95,8 @@ public final class KahluaProbe {
             throw new AssertionError("Server diagnostic: " + java.util.Arrays.toString(serverResult));
         }
         System.out.println("KAHLUA server diagnostic callback passed");
+        if (supported && shippedVersion.equals(args[1])) {
+            runCollisionTests(profile, Path.of(args[4]), shippedVersion);
+        }
     }
 }

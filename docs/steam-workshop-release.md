@@ -1,61 +1,34 @@
 # Steam Workshop update checklist
 
-Prepare **Mass Matters: Roadkill Physics 1.2.0** as an update to the existing public item. This checklist does not authorize an upload.
-
-## Release identity
-
-- Existing item: [3776615501](https://steamcommunity.com/sharedfiles/filedetails/?id=3776615501)
-- Mod ID: `DoomedRoadkillPhysics`
-- Release title: **Mass Matters: Roadkill Physics [B42.20 / B42.21 / B42.22]**
-- Visibility: preserve `public`
-- Package version: `1.2.0`; the unchanged `42/` and `42.21/` profiles retain `1.0.0` and `1.1.0` respectively
-
-The source descriptor once contained an empty ID and `private` visibility from first-publication staging. Those values are obsolete. The existing public item's ID, application, creator, and visibility were checked during the earlier 1.1.0 preparation. That historical check does not establish the item's current state. Re-query it immediately before upload.
+Update the existing [Mass Matters Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3776615501) for Project Zomboid (app 108600). Keep public visibility, Workshop ID `3776615501` and Mod ID `DoomedRoadkillPhysics`.
 
 ## 1. Verify and package
 
-From the repository root:
+Run the release checks with the audited game JAR. Supply additional older JARs as extra arguments when available.
 
 ```bash
-./scripts/verify.sh /path/to/42.20/projectzomboid.jar /path/to/42.21/projectzomboid.jar /path/to/42.22.2/projectzomboid.jar
-./scripts/package-release.sh
-sha256sum -c dist/SHA256SUMS.txt
+JAVA="$(command -v java)" ./scripts/package-release.sh /path/to/42.23.0/java/projectzomboid.jar
+(cd dist && sha256sum -c SHA256SUMS.txt)
 ```
 
-`PZ_GAME_JAR=/path/to/projectzomboid.jar ./scripts/verify.sh` remains available for a single engine audit. Without JAR paths, the verifier explicitly skips engine checks; do not record that run as engine validation.
+Without a JAR, the verifier runs only the source and package tests. Check the release against the [42.23.0 audit](compatibility-42.23.0.md) and keep gameplay claims consistent with the [test matrix](test-matrix.md).
 
-Before opening the uploader, confirm:
+- The frozen lists cover `42/`, `42.21/`, `42.22/` and `common/`. Compare the entire previous Steam download with the new payload, excluding only the new `42.23/` directory.
+- Verify that `42.23/mod.info` identifies version 1.3.0 and that both version bounds are `42.23`.
+- Check the title, preview, descriptions, tags, ID and public visibility in `dist/workshop-staging/`. Use the ZIP and staging tree from the same run.
+- Inspect the payload for unexpected files. It should contain only the mod's Lua, sandbox definitions, translations, artwork, metadata, placeholders and license.
 
-- the `42/` and `common/` files match the frozen release 1.0.0 manifest, and `42.21/` matches its preserved-profile manifest;
-- `42.22/mod.info`, release metadata, and current release notes identify the new 42.22.x profile and its fixed major/minor bounds;
-- `dist/workshop-staging/workshop.txt` has `id=3776615501` and `visibility=public`;
-- title, preview, description, tags, and compatibility statements describe the completed validation accurately;
-- the staging tree contains ordinary metadata and Lua content, with no Java binary, game file, server configuration, save, credential, or test-server data;
-- the ZIP and Workshop staging tree came from the same packaging run.
+## 2. Update the existing item
 
-## 2. Review validation evidence
+1. Immediately before submission, check the item ID, app, signed-in owner, public visibility and previous version against Steam.
+2. Select the existing item in the game uploader or use Steamworks to update that ID. Use the verified `Contents/` directory as the payload. Preserve the preview and tags.
+3. Review the title, description and change note, submit once and wait for Steam to return a result.
 
-Confirm the package matches the engine, automated-runtime, and integrity results in the [42.22.2 compatibility audit](compatibility-42.22.2.md). Keep the Workshop description and release notes consistent with the recorded evidence.
+## 3. Verify the distributed update
 
-The [gameplay matrix](test-matrix.md) provides a reference for collision and multiplayer validation on isolated saves and test servers.
+Check both Steam's public metadata and the rendered Workshop page. Download the new item into an empty location through Steam. Compare the complete file list and SHA-256 hashes with staging. Allow for propagation if Steam still serves the previous manifest.
 
-## 3. Upload to the existing item
-
-After upload authorization:
-
-1. Re-query item `3776615501`, confirm it is this mod for Project Zomboid and that visibility is still public.
-2. Copy the complete verified staging tree to the game's Workshop staging directory. Ensure its descriptor still has `id=3776615501`.
-3. Open **Workshop**, then **Create and update items**, and select this existing item's staging entry.
-4. Review ID, title, preview, description, tags, release notes, and public visibility.
-5. Update the existing item once and wait for Steam to report completion. Do not create a second item or switch the existing item to private.
-
-## 4. Verify the distributed update
-
-Allow Steam to finish downloading the update. Keep local development copies from shadowing the subscribed copy. Verify downloaded files and hashes against the packaged `42/`, `42.21/`, `42.22/`, and `common/` trees.
-
-Confirm 42.20 and 42.21 select their preserved profiles and 42.22.x selects the new profile. Keep `DoLuaChecksum=true`. Use the [gameplay matrix](test-matrix.md) when evaluating collisions through the Steam-distributed multiplayer package. Check client/server logs and verify the existing public page renders the intended description, preview, version, and compatibility statement.
-
-Record the Workshop update result and downloaded-file evidence. Do not claim publication solely from an uploader success message.
+To run the loader, Kahlua and collision checks against the Steam download, set `PZ_MOD_ROOT` to the downloaded `mods/DoomedRoadkillPhysics` directory and run the [integration tests](https://github.com/DoomedGaming/mass-matters-roadkill-physics/tree/main/tests/integration). Confirm 42.20 through 42.22 select the preserved profiles and 42.23.x selects `42.23/`.
 
 ## Server configuration
 
